@@ -1,0 +1,650 @@
+{
+  "name": "BookMe-Call details",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bookme-call-details",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        64
+      ],
+      "id": "7dfe6473-54e3-4f5c-a268-5c7951b8bd3b",
+      "name": "Webhook",
+      "webhookId": "88a48498-ddfb-4ab3-9f1a-44b1cf609313"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9889a458-a4c1-4b59-8e58-9e59ea340ac2",
+              "name": "body.call.to_number",
+              "value": "={{ '+' + String($json.body.call.retell_llm_dynamic_variables.phone_number).replace(/^\\+/, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "a2783c52-49f3-4ce9-9ada-abf59693c45a",
+              "name": "Meeting Booking date/time",
+              "value": "={{ $json.body.call.call_analysis.custom_analysis_data['Meeting Booking date/time'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a0b238f7-dc50-48f2-941e-de3ce89f8f1e",
+              "name": "Notes",
+              "value": "={{ $json.body.call.call_analysis.custom_analysis_data.Notes }}",
+              "type": "string"
+            },
+            {
+              "id": "8027a98f-bab6-45f2-857d-0f5962bd040e",
+              "name": "body.call.call_status",
+              "value": "={{ $json.body.call.call_status }}",
+              "type": "string"
+            },
+            {
+              "id": "511dee55-27d5-4b72-bc25-8ad3eac4bcde",
+              "name": "body.call.call_analysis.call_summary",
+              "value": "={{ $json.body.call.call_analysis.call_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "8903b8e5-a400-4cbd-a19c-791c33e2e334",
+              "name": "body.call.retell_llm_dynamic_variables.email",
+              "value": "={{ $json.body.call.retell_llm_dynamic_variables.email }}",
+              "type": "string"
+            },
+            {
+              "id": "e0fc7ccc-c66f-4b21-a829-07fa0dbdd893",
+              "name": "body.call.call_analysis.custom_analysis_data.call_back",
+              "value": "={{ $json.body.call.call_analysis.custom_analysis_data.call_back }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f26a133c-efd1-4d55-9c29-078e02bc0404",
+              "name": "body.call.call_analysis.custom_analysis_data.call_back_Date_time",
+              "value": "={{ $json.body.call.call_analysis.custom_analysis_data.call_back_Date_time }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        64
+      ],
+      "id": "86410009-8b16-4845-918d-e59861177fcc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone Number": "={{ $json.body.call.to_number }}",
+            "Call Status": "={{ $json.body.call.call_status }}",
+            "Notes ": "={{ $json.Notes }}",
+            "Meeting Booking date/time": "={{ $json['Meeting Booking date/time'] }}",
+            "Summary": "={{ $json.body.call.call_analysis.call_summary }}",
+            "Phone Number Formatted": "={{ $json.body.call.to_number }}"
+          },
+          "matchingColumns": [
+            "Phone Number Formatted"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "COUNTRY CODE",
+              "displayName": "COUNTRY CODE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number Formatted",
+              "displayName": "Phone Number Formatted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes ",
+              "displayName": "Notes ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Meeting Booking date/time",
+              "displayName": "Meeting Booking date/time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        -288
+      ],
+      "id": "f7bb127f-8390-49da-bd3d-27c3b047a546",
+      "name": "Update Call status etc",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLESHEETSOAUTH2API_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://services.leadconnectorhq.com/contacts/search/duplicate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "locationId",
+              "value": "YOUR_GHL_LOCATION_ID"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('Edit Fields').item.json.body.call.retell_llm_dynamic_variables.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        16,
+        -320
+      ],
+      "id": "19b7dfac-a9e1-404f-be86-daa91978f181",
+      "name": "Get Contact By Email",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $json.contact.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customFields\": [\n    {\n      \"id\": \"YOUR_GHL_CF_CALL_SUMMARY_ID\",\n      \"field_value\": \"{{ $('Edit Fields').item.json.body.call.call_analysis.call_summary }}\"\n    },\n    {\n      \"id\": \"YOUR_GHL_CF_BOOKING_TIME_ID\",\n      \"field_value\": \"{{ $('Edit Fields').item.json['Meeting Booking date/time'] }}\"\n    },\n    {\n      \"id\": \"YOUR_GHL_CF_NOTES_ID\",\n      \"field_value\": \"{{ $('Edit Fields').item.json.Notes }}\"\n    },\n    {\n      \"id\": \"YOUR_GHL_CF_PROBLEM_ID\",\n      \"field_value\": \"{{ $('Webhook').item.json.body.call.retell_llm_dynamic_variables.problem }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        64
+      ],
+      "id": "fb181aaa-da64-4889-a21d-47aae51d736a",
+      "name": "Updates Notes and Summary",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_DATA_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "BookMe",
+          "cachedResultUrl": "/projects/YOUR_N8N_PROJECT_ID/datatables/YOUR_DATA_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "1"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "IsCallFree": true
+          },
+          "matchingColumns": [
+            "IsCallFree"
+          ],
+          "schema": [
+            {
+              "id": "IsCallFree",
+              "displayName": "IsCallFree",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        -208
+      ],
+      "id": "9eda830e-48bf-43a1-a2a9-882dbd1c4d17",
+      "name": "Update caller to be free"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a13a30e5-f896-4a38-81ef-a2b013a9253b",
+              "leftValue": "={{ $('Edit Fields').first().json.body.call.call_analysis.custom_analysis_data.call_back }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        64
+      ],
+      "id": "d5de9242-2989-4486-b091-31ef86a3521e",
+      "name": "Call back"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $('Get Contact By Phone').item.json.contact.id }}/tags",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"tags\": [\n    \"follow-up\"\n  ]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1216,
+        -32
+      ],
+      "id": "a3654e84-ca06-4b74-9c83-fa050961c859",
+      "name": "Update tags",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const TZ = 'America/Toronto';\n\nconst data =\n  $('Edit Fields').first().json?.body?.call?.call_analysis?.custom_analysis_data || {};\n\nconst raw = (data.call_back_Date_time || '').toString().trim();\n\n// Parse the value from Retell, or fall back to now + 3 hours\nlet target = raw ? new Date(raw) : null;\nlet usedDefault = false;\n\nif (!target || isNaN(target.getTime()) || target.getTime() <= Date.now()) {\n  target = new Date(Date.now() + 3 * 60 * 60 * 1000);\n  usedDefault = true;\n}\n\n// Break the date into Toronto-time parts\nconst parts = new Intl.DateTimeFormat('en-CA', {\n  timeZone: TZ,\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n  hour: '2-digit',\n  minute: '2-digit',\n  second: '2-digit',\n  hourCycle: 'h23',\n  timeZoneName: 'longOffset',\n}).formatToParts(target);\n\nconst get = (type) => parts.find((p) => p.type === type)?.value;\n\nconst offset = (get('timeZoneName') || 'GMT-05:00').replace('GMT', '') || '+00:00';\n\nconst date = `${get('year')}-${get('month')}-${get('day')}`;\nconst time = `${get('hour')}:${get('minute')}:${get('second')}`;\n\nreturn [\n  {\n    json: {\n      // Option 1: ISO 8601, same format as Retell's, e.g. 2026-10-15T12:00:00-04:00\n      iso: `${date}T${time}${offset}`,\n\n      // Option 2: YYYY-MM-DD HH:mm:ss in Toronto time, e.g. 2026-10-15 12:00:00\n      ghl_datetime: `${date} ${time}`,\n\n      used_default: usedDefault,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        -32
+      ],
+      "id": "cf7b41b2-0fa3-472f-96bc-c7fb2402622f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $('Get Contact By Phone').item.json.contact.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customFields\": [\n    {\n      \"id\": \"YOUR_GHL_CF_CALLBACK_DATETIME_ID\",\n      \"field_value\": \"{{ $json.ghl_datetime }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        992,
+        -32
+      ],
+      "id": "4e19ff55-40d7-4cdf-9304-88ef5c1bfbdf",
+      "name": "Update Call_back date time",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://services.leadconnectorhq.com/contacts/search/duplicate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "locationId",
+              "value": "YOUR_GHL_LOCATION_ID"
+            },
+            {
+              "name": "number",
+              "value": "={{ $json.body.call.to_number }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        32,
+        64
+      ],
+      "id": "3a8ee55e-3722-499e-ac73-afee2de109b8",
+      "name": "Get Contact By Phone",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "## SETUP - replace these placeholders\nSee README.md for where each value comes from.\n\n- `YOUR_DATA_TABLE_ID`\n- `YOUR_GHL_CF_BOOKING_TIME_ID`\n- `YOUR_GHL_CF_CALLBACK_DATETIME_ID`\n- `YOUR_GHL_CF_CALL_SUMMARY_ID`\n- `YOUR_GHL_CF_NOTES_ID`\n- `YOUR_GHL_CF_PROBLEM_ID`\n- `YOUR_GHL_LOCATION_ID`\n- `YOUR_GOOGLE_SHEET_ID`\n- `YOUR_N8N_PROJECT_ID`",
+        "height": 336,
+        "width": 420,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -696
+      ],
+      "id": "ea2c7388-ecf2-4294-8e4d-781eb1b708da",
+      "name": "SETUP placeholders"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get Contact By Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact By Email": {
+      "main": [
+        []
+      ]
+    },
+    "Update Call status etc": {
+      "main": [
+        []
+      ]
+    },
+    "Updates Notes and Summary": {
+      "main": [
+        [
+          {
+            "node": "Call back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call back": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update Call_back date time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Call_back date time": {
+      "main": [
+        [
+          {
+            "node": "Update tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact By Phone": {
+      "main": [
+        [
+          {
+            "node": "Updates Notes and Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

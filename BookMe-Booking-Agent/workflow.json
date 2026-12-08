@@ -1,0 +1,459 @@
+{
+  "name": "BookMe-Booking Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_CALENDAR_NAME"
+        },
+        "timeMin": "={{ $json.body.args.start_time }}",
+        "timeMax": "={{ $json.body.args.end_time }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        -480
+      ],
+      "id": "94c43d8d-8e1e-45f8-9e6d-d5af870957f2",
+      "name": "Get availability in a calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLECALENDAROAUTH2API_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "booking-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -320,
+        -16
+      ],
+      "id": "6b40c79d-4563-4ce7-99cc-2b7c0e9ddf90",
+      "name": "Webhook",
+      "webhookId": "13f77d3f-e633-4c62-86f8-9efc62ae8929"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Booking failed as this time is not available",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        96
+      ],
+      "id": "634c900a-b6ab-4e84-b3cd-cfe3a99015f5",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89e7f5e4-75c8-46bc-93be-ad559d42c120",
+              "name": "body.args.start_time",
+              "value": "={{ $json.body.args.start_time }}",
+              "type": "string"
+            },
+            {
+              "id": "d69aefaa-73ab-4e3c-a0e9-8f84346fecd9",
+              "name": "body.args.email",
+              "value": "={{ $json.body.args.email }}",
+              "type": "string"
+            },
+            {
+              "id": "716f68a5-24c1-4e8e-a117-92c128fe7903",
+              "name": "body.args.problem_summary",
+              "value": "={{ $json.body.args.problem_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "65c46c27-0810-4b78-b008-b023abff46cd",
+              "name": "body.args.timezone",
+              "value": "={{ $json.body.args.timezone }}",
+              "type": "string"
+            },
+            {
+              "id": "12cfa6fc-74b8-4b7d-ba04-14fd017b66f4",
+              "name": "body.args.end_time",
+              "value": "={{ $json.body.args.end_time }}",
+              "type": "string"
+            },
+            {
+              "id": "070c50bf-4081-416b-86cc-4982d7d472a5",
+              "name": "body.args.notes",
+              "value": "={{ $json.body.args.notes }}",
+              "type": "string"
+            },
+            {
+              "id": "46cbe8a2-a1b0-4e7b-b67e-cf2ab11f68bb",
+              "name": "body.args.name",
+              "value": "={{ $json.body.args.name }}",
+              "type": "string"
+            },
+            {
+              "id": "db729327-448c-44f6-aa75-3888235bca64",
+              "name": "phone_number",
+              "value": "={{ '+' + String($json.body.call.retell_llm_dynamic_variables.phone_number).replace(/^\\+/, '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "6f7615d7-5621-41ad-afbe-5763cedb3aee",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Booking done for {{ $('Edit Fields').item.json.body.args.start_time }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1024,
+        -112
+      ],
+      "id": "d494279d-9981-42b1-8f0e-ebb50fe0d135",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "url": "https://services.leadconnectorhq.com/contacts/search/duplicate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "locationId",
+              "value": "YOUR_GHL_LOCATION_ID"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.body.args.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        288
+      ],
+      "id": "fd31155e-f126-4dc6-bab8-017ce0058ca4",
+      "name": "Get Contact By Email",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/calendars/events/appointments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "calendarId",
+              "value": "YOUR_GHL_CALENDAR_ID"
+            },
+            {
+              "name": "locationId",
+              "value": "YOUR_GHL_LOCATION_ID"
+            },
+            {
+              "name": "contactId",
+              "value": "={{ $json.contact.id }}"
+            },
+            {
+              "name": "assignedUserId",
+              "value": "YOUR_GHL_USER_ID"
+            },
+            {
+              "name": "startTime",
+              "value": "={{ $('Edit Fields').item.json.body.args.start_time }}"
+            },
+            {
+              "name": "endTime",
+              "value": "={{ $('Edit Fields').item.json.body.args.end_time }}"
+            },
+            {
+              "name": "title",
+              "value": "Discovery Call"
+            },
+            {
+              "name": "appointmentStatus",
+              "value": "confirmed"
+            },
+            {
+              "name": "meetingLocationType",
+              "value": "gmeet"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        512,
+        -16
+      ],
+      "id": "93fec657-6e39-4eb7-a7f5-f1de8c5315da",
+      "name": "Book appointment",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $('Get Contact By Phone').item.json.contact.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_GHL_PRIVATE_INTEGRATION_TOKEN"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customFields\": [\n    {\n      \"id\": \"YOUR_GHL_CF_MEETING_LINK_ID\",\n      \"field_value\": \"{{ $json.address }}\"\n    },\n    {\n      \"id\": \"YOUR_GHL_CF_BOOKING_TIME_ID\",\n      \"field_value\": \"{{ DateTime.fromISO($('Edit Fields').item.json.body.args.start_time, { setZone: true }).toFormat('hh:mm a') }}\"\n    },\n    {\n      \"id\": \"YOUR_GHL_CF_BOOKING_DATE_ID\",\n      \"field_value\": \"{{ (() => { const d = DateTime.fromISO($('Edit Fields').item.json.body.args.start_time, { setZone: true }); const n = d.day; const s = (n % 10 === 1 && n !== 11) ? 'st' : (n % 10 === 2 && n !== 12) ? 'nd' : (n % 10 === 3 && n !== 13) ? 'rd' : 'th'; return d.toFormat('cccc ') + n + s + d.toFormat(' LLLL yyyy'); })() }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        768,
+        -112
+      ],
+      "id": "c9b0d3bc-4a25-494e-9063-8ea8bba46f21",
+      "name": "Updates Meeting Link and booking Time",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://services.leadconnectorhq.com/contacts/search/duplicate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "locationId",
+              "value": "YOUR_GHL_LOCATION_ID"
+            },
+            {
+              "name": "number",
+              "value": "={{ $json.phone_number }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "5a098c8a-6a7e-430d-b08c-757efa64037b",
+      "name": "Get Contact By Phone",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## SETUP - replace these placeholders\nSee README.md for where each value comes from.\n\n- `YOUR_GHL_CALENDAR_ID`\n- `YOUR_GHL_CF_BOOKING_DATE_ID`\n- `YOUR_GHL_CF_BOOKING_TIME_ID`\n- `YOUR_GHL_CF_MEETING_LINK_ID`\n- `YOUR_GHL_LOCATION_ID`\n- `YOUR_GHL_PRIVATE_INTEGRATION_TOKEN`\n- `YOUR_GHL_USER_ID`\n- `YOUR_GOOGLE_CALENDAR_ID`\n- `YOUR_GOOGLE_CALENDAR_NAME`",
+        "height": 336,
+        "width": 420,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -856
+      ],
+      "id": "5ba6fca2-2fc3-48d9-aae7-d0978697821a",
+      "name": "SETUP placeholders"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get Contact By Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar": {
+      "main": [
+        []
+      ]
+    },
+    "Get Contact By Email": {
+      "main": [
+        []
+      ]
+    },
+    "Book appointment": {
+      "main": [
+        [
+          {
+            "node": "Updates Meeting Link and booking Time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Updates Meeting Link and booking Time": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact By Phone": {
+      "main": [
+        [
+          {
+            "node": "Book appointment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

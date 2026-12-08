@@ -1,0 +1,336 @@
+{
+  "name": "BookMe-Avalability checking",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_CALENDAR_NAME"
+        },
+        "timeMin": "={{ $json.body.args.start_time }}",
+        "timeMax": "={{ $json.body.args.end_time }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        -288
+      ],
+      "id": "2f2a4ed4-d717-4759-a765-5d7c68a94848",
+      "name": "Get availability in a calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLECALENDAROAUTH2API_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "check_aval",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        -16
+      ],
+      "id": "c9129310-9dcc-40f3-bbfc-80fb2a8fb911",
+      "name": "Webhook",
+      "webhookId": "e24b4aa0-83fa-4dd7-9cd7-36a577baa56b"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "This slot isn't available",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        96
+      ],
+      "id": "af2cf527-5217-41c0-9898-502b6ce70f6c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89e7f5e4-75c8-46bc-93be-ad559d42c120",
+              "name": "body.args.start_time",
+              "value": "={{ $json.body.args.start_time }}",
+              "type": "string"
+            },
+            {
+              "id": "d69aefaa-73ab-4e3c-a0e9-8f84346fecd9",
+              "name": "body.args.email",
+              "value": "={{ $json.body.args.email }}",
+              "type": "string"
+            },
+            {
+              "id": "716f68a5-24c1-4e8e-a117-92c128fe7903",
+              "name": "body.args.problem_summary",
+              "value": "={{ $json.body.args.problem_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "65c46c27-0810-4b78-b008-b023abff46cd",
+              "name": "body.args.timezone",
+              "value": "={{ $json.body.args.timezone }}",
+              "type": "string"
+            },
+            {
+              "id": "12cfa6fc-74b8-4b7d-ba04-14fd017b66f4",
+              "name": "body.args.end_time",
+              "value": "={{ $json.body.args.end_time }}",
+              "type": "string"
+            },
+            {
+              "id": "070c50bf-4081-416b-86cc-4982d7d472a5",
+              "name": "body.args.notes",
+              "value": "={{ $json.body.args.notes }}",
+              "type": "string"
+            },
+            {
+              "id": "46cbe8a2-a1b0-4e7b-b67e-cf2ab11f68bb",
+              "name": "body.args.name",
+              "value": "={{ $json.body.args.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        -16
+      ],
+      "id": "de8d502b-8e7d-4833-8dbd-17b1fd1aa750",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "60a31c89-ed15-4b48-88dd-df86a4ca17a4",
+              "leftValue": "={{ $json.isAvailable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        992,
+        -16
+      ],
+      "id": "398a88d5-2875-49e5-8b30-4ad3f80352b8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=This slot is avalaible",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1424,
+        -80
+      ],
+      "id": "5d0d9752-c83c-4611-b95b-52ba4418cf06",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.freeSlotsUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        -16
+      ],
+      "id": "fbdfdeae-274e-47a1-87e9-a9c2afc3a3ba",
+      "name": "Get free slots",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_HTTPBEARERAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const calendarId = \"YOUR_GHL_CALENDAR_ID\"; // Your Calendar ID\n\nreturn $input.all().map(item => {\n  const args = item.json.body?.args || item.json.args || item.json;\n  const startTime = args.start_time;\n  const timezone = args.timezone || \"America/Toronto\";\n\n  // Parse date and calculate start/end of the requested day in ms\n  const dt = new Date(startTime);\n  const startDate = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 0, 0).getTime();\n  const endDate = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 23, 59, 59, 999).getTime();\n\n  // Generate the API URL\n  const freeSlotsUrl = `https://services.leadconnectorhq.com/calendars/${calendarId}/free-slots?startDate=${startDate}&endDate=${endDate}&timezone=${encodeURIComponent(timezone)}`;\n\n  return {\n    json: {\n      ...args, // Keeps name, email, start_time, end_time, etc. for later nodes\n      calendarId: calendarId,\n      freeSlotsUrl: freeSlotsUrl\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "ee4151a9-1950-42ee-978a-9afa58f935a5",
+      "name": "Code: Generate URL"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Get original webhook data from Step 1\nconst originalData = $('Code: Generate URL').first().json;\nconst targetStartTime = originalData.start_time;\n\n// 2. Safely get the API response from the HTTP Request node\nconst freeSlotsResponse = $input.first()?.json || {};\n\n// 3. Collect all available slots returned across all date keys\nlet allSlots = [];\nif (freeSlotsResponse && typeof freeSlotsResponse === 'object') {\n  for (const key in freeSlotsResponse) {\n    if (key !== 'traceId' && Array.isArray(freeSlotsResponse[key]?.slots)) {\n      allSlots = allSlots.concat(freeSlotsResponse[key].slots);\n    }\n  }\n}\n\n// 4. Determine availability (strictly false if 0 slots or not found)\nlet isAvailable = false;\n\nif (targetStartTime && allSlots.length > 0) {\n  const targetTimestamp = new Date(targetStartTime).getTime();\n  if (!isNaN(targetTimestamp)) {\n    isAvailable = allSlots.some(slot => new Date(slot).getTime() === targetTimestamp);\n  }\n}\n\n// 5. Return clean structured output\nreturn [\n  {\n    json: {\n      ...originalData,\n      isAvailable: isAvailable, // strictly boolean: false when 0 slots or unavailable\n      totalAvailableSlotsToday: allSlots.length,\n      availableSlotsList: allSlots\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        -16
+      ],
+      "id": "60b46958-2418-4edd-a0d1-56ed088c0e61",
+      "name": "Check with available slots"
+    },
+    {
+      "parameters": {
+        "content": "## SETUP - replace these placeholders\nSee README.md for where each value comes from.\n\n- `YOUR_GHL_CALENDAR_ID`\n- `YOUR_GOOGLE_CALENDAR_ID`\n- `YOUR_GOOGLE_CALENDAR_NAME`",
+        "height": 192,
+        "width": 420,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -520
+      ],
+      "id": "2b9d09be-851d-4520-a4c3-7d591efbf35e",
+      "name": "SETUP placeholders"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code: Generate URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get free slots": {
+      "main": [
+        [
+          {
+            "node": "Check with available slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Generate URL": {
+      "main": [
+        [
+          {
+            "node": "Get free slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check with available slots": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
